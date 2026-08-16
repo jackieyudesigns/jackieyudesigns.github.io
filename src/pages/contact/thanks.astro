@@ -1,0 +1,27 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+---
+
+{/* Formspree redirects here after a successful submit (see the _next hidden
+    field on the contact form). noindex because it has no standalone value. */}
+<BaseLayout title="Thanks" noindex>
+  <section class="section">
+    <div class="wrap prose center">
+      <p class="eyebrow">Message sent</p>
+      <h1>Thanks — I'll be in touch.</h1>
+      <p class="muted">Your message came through. Expect a reply soon.</p>
+      <p><a class="btn" href="/">Back to work</a></p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .center {
+    text-align: center;
+    padding-block: var(--sp-8);
+  }
+
+  .center p:last-child {
+    margin-top: var(--sp-6);
+  }
+</style>

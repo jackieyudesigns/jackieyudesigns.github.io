@@ -1,0 +1,9 @@
+{
+  "title": "Project One",
+  "summary": "A one-line hook describing what this project was and why it mattered.",
+  "description": "A short paragraph with more detail — the problem, your approach, and the outcome. Replace all of this placeholder text.",
+  "year": 2025,
+  "role": "Placeholder role",
+  "tags": ["placeholder"],
+  "order": 1
+}

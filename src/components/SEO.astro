@@ -1,0 +1,64 @@
+---
+/* All <head> metadata lives here so every page gets consistent titles,
+ * social-share cards, and structured data. Pages pass props via BaseLayout. */
+interface Props {
+  title: string;
+  description?: string;
+  ogImage?: string;
+  ogType?: "website" | "article" | "profile";
+  noindex?: boolean;
+  canonical?: string;
+}
+
+const {
+  title,
+  // TODO: replace with a real one-line description of Jackie's work.
+  description = "Jackie Yu — designer. Portfolio and selected work.",
+  ogImage = "/og-default.png",
+  ogType = "website",
+  noindex = false,
+  canonical,
+} = Astro.props;
+
+const NAME = "Jackie Yu";
+const fullTitle = title === NAME ? title : `${title} — ${NAME}`;
+
+const siteUrl = Astro.site?.toString().replace(/\/$/, "") ?? "";
+const pageUrl = canonical ?? new URL(Astro.url.pathname, Astro.site).toString();
+const ogImageUrl = ogImage.startsWith("http") ? ogImage : `${siteUrl}${ogImage}`;
+
+const personSchema = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: NAME,
+  url: siteUrl,
+  jobTitle: "Designer",
+  sameAs: [
+    "https://www.linkedin.com/in/jackieyu2025/",
+    "https://github.com/jackieyudesigns",
+  ],
+};
+---
+
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={pageUrl} />
+{noindex && <meta name="robots" content="noindex, nofollow" />}
+
+<!-- Open Graph (Facebook, LinkedIn, iMessage, Slack previews) -->
+<meta property="og:type" content={ogType} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={pageUrl} />
+<meta property="og:image" content={ogImageUrl} />
+<meta property="og:image:alt" content={NAME} />
+<meta property="og:site_name" content={NAME} />
+
+<!-- Twitter/X -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImageUrl} />
+
+<!-- Structured data: tells Google this site represents a person -->
+<script is:inline type="application/ld+json" set:html={JSON.stringify(personSchema)} />

@@ -1,0 +1,326 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  projects: CollectionEntry<"projects">[];
+}
+
+const { projects } = Astro.props;
+---
+
+{/* A normally-scrolling project list. Each row is a full-width band; hovering
+    one floats a placeholder box that trails the cursor. The floating box is a
+    single element reused across rows — only its contents swap. */}
+<section class="gallery" data-gallery aria-labelledby="work-heading">
+  <div class="wrap head" data-reveal>
+    <h2 id="work-heading" data-reveal-stagger>Selected Work</h2>
+    <p class="count muted" data-reveal-stagger>
+      {String(projects.length).padStart(2, "0")} projects
+    </p>
+  </div>
+
+  <ul class="rows">
+    {
+      projects.map((project, i) => (
+        <li class="row" data-row data-index={i} data-reveal style={`--hue:${(i * 47) % 360}`}>
+          <a
+            class="row-link"
+            href={project.data.link ?? "#"}
+            {...project.data.link
+              ? { target: "_blank", rel: "noopener noreferrer" }
+              : { "aria-disabled": "true" }}
+          >
+            <span class="num">{String(i + 1).padStart(2, "0")}</span>
+
+            <span class="title">{project.data.title}</span>
+
+            <span class="meta">
+              {project.data.role && <span class="role">{project.data.role}</span>}
+              <span class="tags">{project.data.tags.join(", ") || "—"}</span>
+            </span>
+
+            <span class="year">{project.data.year}</span>
+          </a>
+
+          {/* Shown inline on touch/reduced-motion, where the floating
+              hover-reveal never runs. */}
+          <div class="inline-box" aria-hidden="true">
+            <span>{String(i + 1).padStart(2, "0")}</span>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+
+  {/* The floating hover box. Kept outside the list so it can be fixed-position
+      without any row's transform or overflow trapping it. */}
+  <div class="float" data-float aria-hidden="true">
+    {
+      projects.map((project, i) => (
+        <div class="float-box" data-float-box data-index={i} style={`--hue:${(i * 47) % 360}`}>
+          <span class="float-num">{String(i + 1).padStart(2, "0")}</span>
+          <span class="float-title">{project.data.title}</span>
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<script>
+  const gallery = document.querySelector<HTMLElement>("[data-gallery]");
+  const float = document.querySelector<HTMLElement>("[data-float]");
+
+  const enabled =
+    gallery &&
+    float &&
+    matchMedia("(pointer: fine)").matches &&
+    matchMedia("(prefers-reduced-motion: no-preference)").matches;
+
+  if (enabled) {
+    gallery.classList.add("has-float");
+
+    const rows = Array.from(gallery.querySelectorAll<HTMLElement>("[data-row]"));
+    const boxes = Array.from(float.querySelectorAll<HTMLElement>("[data-float-box]"));
+
+    let mouseX = 0;
+    let mouseY = 0;
+    let x = 0;
+    let y = 0;
+    let active = false;
+    let started = false;
+
+    function show(index: number) {
+      boxes.forEach((box, i) => box.classList.toggle("is-on", i === index));
+      float!.classList.add("is-on");
+      active = true;
+    }
+
+    function hide() {
+      float!.classList.remove("is-on");
+      boxes.forEach((box) => box.classList.remove("is-on"));
+      active = false;
+    }
+
+    rows.forEach((row) => {
+      const index = Number(row.dataset.index);
+
+      row.addEventListener("pointerenter", (event) => {
+        // Jump the box to the pointer on first entry rather than sliding it in
+        // from wherever it was last left.
+        if (!started) {
+          x = mouseX = event.clientX;
+          y = mouseY = event.clientY;
+          started = true;
+        }
+        show(index);
+      });
+
+      row.addEventListener("pointerleave", hide);
+    });
+
+    window.addEventListener(
+      "pointermove",
+      (event) => {
+        mouseX = event.clientX;
+        mouseY = event.clientY;
+      },
+      { passive: true }
+    );
+
+    // Scrolling out from under a hovered row never fires pointerleave, so the
+    // box would otherwise stay stuck on screen.
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!active) return;
+        const under = document.elementFromPoint(mouseX, mouseY);
+        if (!under?.closest("[data-row]")) hide();
+      },
+      { passive: true }
+    );
+
+    function frame() {
+      x += (mouseX - x) * 0.12;
+      y += (mouseY - y) * 0.12;
+      float!.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+</script>
+
+<style>
+  .gallery {
+    padding-block: var(--sp-8);
+  }
+
+  .head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--sp-4);
+    padding-bottom: var(--sp-5);
+  }
+
+  .count {
+    font-family: var(--ff-mono);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--c-border);
+  }
+
+  .row {
+    border-bottom: 1px solid var(--c-border);
+  }
+
+  .row-link {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--sp-5);
+    width: var(--measure);
+    margin-inline: auto;
+    padding: var(--sp-6) var(--sp-5);
+    text-decoration: none;
+    color: inherit;
+    transition: color var(--d-med) var(--ease-out);
+  }
+
+  .row-link[aria-disabled="true"] {
+    cursor: default;
+  }
+
+  .num {
+    font-family: var(--ff-mono);
+    font-size: var(--fs-xs);
+    color: var(--c-muted);
+  }
+
+  .title {
+    font-size: clamp(1.6rem, 1.1rem + 2.2vw, 3rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    transition: transform var(--d-med) var(--ease-out);
+  }
+
+  .meta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+    font-size: var(--fs-sm);
+    color: var(--c-muted);
+  }
+
+  .role {
+    color: var(--c-ink-soft);
+  }
+
+  .year {
+    font-family: var(--ff-mono);
+    font-size: var(--fs-xs);
+    color: var(--c-muted);
+  }
+
+  /* Nudge the title on hover — the row itself stays put, which keeps the
+     list from feeling twitchy while the pointer travels down it. */
+  @media (hover: hover) {
+    .row-link:hover {
+      color: var(--c-accent);
+    }
+    .row-link:hover .title {
+      transform: translateX(var(--sp-4));
+    }
+  }
+
+  /* ---- inline placeholder box (touch / reduced motion fallback) ---- */
+  .inline-box {
+    display: grid;
+    place-items: center;
+    width: var(--measure);
+    margin-inline: auto;
+    aspect-ratio: 16 / 7;
+    margin-bottom: var(--sp-6);
+    border-radius: var(--r-lg);
+    background: hsl(var(--hue) 22% 92%);
+    color: hsl(var(--hue) 25% 45%);
+    font-family: var(--ff-mono);
+    font-size: var(--fs-lg);
+  }
+
+  /* Once the floating hover box is running, the inline ones are redundant. */
+  .gallery.has-float .inline-box {
+    display: none;
+  }
+
+  /* ---- floating hover box ---- */
+  .float {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 40;
+    width: 22rem;
+    height: 14rem;
+    margin: -7rem 0 0 -11rem; /* center on the pointer */
+    pointer-events: none;
+    opacity: 0;
+    transform-origin: center;
+    transition: opacity var(--d-med) var(--ease-out);
+    will-change: transform;
+  }
+
+  .float.is-on {
+    opacity: 1;
+  }
+
+  .float-box {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    gap: var(--sp-2);
+    justify-items: center;
+    border-radius: var(--r-lg);
+    background: hsl(var(--hue) 24% 90%);
+    color: hsl(var(--hue) 28% 38%);
+    opacity: 0;
+    transform: scale(0.92);
+    transition:
+      opacity var(--d-med) var(--ease-out),
+      transform var(--d-med) var(--ease-out);
+  }
+
+  .float-box.is-on {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .float-num {
+    font-family: var(--ff-mono);
+    font-size: var(--fs-sm);
+    letter-spacing: 0.1em;
+  }
+
+  .float-title {
+    font-size: var(--fs-md);
+    font-weight: 600;
+  }
+
+  @media (max-width: 48rem) {
+    .row-link {
+      grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+      gap: var(--sp-3);
+      padding-block: var(--sp-5);
+    }
+    .meta {
+      display: none;
+    }
+  }
+</style>

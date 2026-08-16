@@ -1,0 +1,9 @@
+{
+  "title": "Project Two",
+  "summary": "Another placeholder hook. Keep these to one sentence — they are read while scrolling.",
+  "description": "Replace with real detail. Delete the `description` field entirely if you only want the one-liner.",
+  "year": 2025,
+  "role": "Placeholder role",
+  "tags": ["placeholder"],
+  "order": 2
+}

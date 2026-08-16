@@ -1,0 +1,9 @@
+{
+  "title": "Project Three",
+  "summary": "A third placeholder so the scrolling behavior is visible with more than two items.",
+  "year": 2024,
+  "role": "Placeholder role",
+  "link": "https://example.com",
+  "tags": ["placeholder"],
+  "order": 3
+}

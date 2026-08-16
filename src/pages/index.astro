@@ -1,0 +1,62 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import ProjectGallery from "@/components/ProjectGallery.astro";
+
+// Sorted by the `order` field in each project's JSON file (lowest first).
+const projects = (await getCollection("projects")).sort(
+  (a, b) => a.data.order - b.data.order
+);
+---
+
+<BaseLayout title="Jackie Yu">
+  <section class="hero" data-reveal>
+    <div class="wrap">
+      <p class="eyebrow" data-reveal-stagger>Placeholder — replace with a real tagline</p>
+      <h1 data-reveal-stagger>Jackie Yu</h1>
+      <p class="lede" data-reveal-stagger>
+        One or two sentences introducing the work. Keep it short — this is the
+        first thing a visitor reads, and everything below is the portfolio.
+      </p>
+    </div>
+  </section>
+
+  <ProjectGallery projects={projects} />
+
+  <section class="section outro" data-reveal>
+    <div class="wrap prose">
+      <h2 data-reveal-stagger>Want to work together?</h2>
+      <p class="muted" data-reveal-stagger>Placeholder closing line.</p>
+      <p data-reveal-stagger><a class="btn btn-primary" href="/contact/">Get in touch</a></p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    display: grid;
+    align-content: center;
+    min-height: calc(100vh - var(--nav-h));
+    padding-block: var(--sp-8);
+  }
+
+  .hero h1 {
+    font-size: var(--fs-display);
+    margin-top: var(--sp-2);
+  }
+
+  .lede {
+    margin-top: var(--sp-5);
+    font-size: var(--fs-md);
+    max-width: 46ch;
+    color: var(--c-ink-soft);
+  }
+
+  .outro {
+    border-top: 1px solid var(--c-border);
+  }
+
+  .outro p:last-child {
+    margin-top: var(--sp-5);
+  }
+</style>

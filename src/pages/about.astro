@@ -1,0 +1,77 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="About"
+  description="About Jackie Yu — placeholder description, replace before launch."
+>
+  <section class="section">
+    <div class="wrap prose">
+      <p class="eyebrow">About</p>
+      <h1>About Me</h1>
+
+      <p class="lede">
+        Placeholder intro paragraph. Two or three sentences on who you are and
+        what kind of work you do.
+      </p>
+
+      <div class="portrait" aria-hidden="true">
+        <span>Portrait placeholder</span>
+      </div>
+
+      <h2>Background</h2>
+      <p class="muted">
+        Placeholder. Education, previous roles, how you got here.
+      </p>
+
+      <h2>What I do</h2>
+      <ul class="muted">
+        <li>Placeholder discipline one</li>
+        <li>Placeholder discipline two</li>
+        <li>Placeholder discipline three</li>
+      </ul>
+
+      <h2>Elsewhere</h2>
+      <p>
+        <a href="https://www.linkedin.com/in/jackieyu2025/" target="_blank" rel="noopener noreferrer">
+          LinkedIn ↗
+        </a>
+        <br />
+        <a href="/contact/">Contact</a>
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .lede {
+    font-size: var(--fs-md);
+    color: var(--c-ink-soft);
+  }
+
+  .portrait {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 5;
+    max-width: 22rem;
+    margin-block: var(--sp-6);
+    border: 1px solid var(--c-border);
+    border-radius: var(--r-lg);
+    background: repeating-linear-gradient(
+      45deg,
+      var(--c-surface-2) 0 12px,
+      var(--c-bg) 12px 24px
+    );
+    color: var(--c-muted);
+    font-size: var(--fs-sm);
+  }
+
+  ul {
+    padding-left: var(--sp-5);
+  }
+
+  li + li {
+    margin-top: var(--sp-2);
+  }
+</style>

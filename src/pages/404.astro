@@ -1,0 +1,27 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+---
+
+{/* Astro builds this to /404.html, which GitHub Pages and Netlify both serve
+    automatically on an unknown URL. No config needed. */}
+<BaseLayout title="Page not found" noindex>
+  <section class="section">
+    <div class="wrap prose center">
+      <p class="eyebrow">404</p>
+      <h1>This page doesn't exist.</h1>
+      <p class="muted">The link may be out of date, or the page may have moved.</p>
+      <p><a class="btn" href="/">Back to work</a></p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .center {
+    text-align: center;
+    padding-block: var(--sp-8);
+  }
+
+  .center p:last-child {
+    margin-top: var(--sp-6);
+  }
+</style>

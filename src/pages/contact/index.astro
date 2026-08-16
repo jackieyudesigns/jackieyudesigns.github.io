@@ -1,0 +1,179 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+
+// Set PUBLIC_FORMSPREE_ID in .env (see .env.example). Until it is set, the
+// form still renders but posts nowhere, and a warning is shown.
+const formspreeId = import.meta.env.PUBLIC_FORMSPREE_ID || "";
+const action = formspreeId ? `https://formspree.io/f/${formspreeId}` : "";
+
+const siteUrl = Astro.site?.toString().replace(/\/$/, "") ?? "";
+const nextUrl = `${siteUrl}/contact/thanks/`;
+
+// TODO: replace with Jackie's real address before launch.
+const EMAIL = "hello@example.com";
+const LINKEDIN = "https://www.linkedin.com/in/jackieyu2025/";
+---
+
+<BaseLayout title="Contact" description="Get in touch with Jackie Yu.">
+  <section class="section">
+    <div class="wrap prose">
+      <p class="eyebrow">Get in touch</p>
+      <h1>Contact</h1>
+
+      {
+        !formspreeId && (
+          <p class="form-warn">
+            ⚠ The contact form isn't wired up yet. Create a form at{" "}
+            <a href="https://formspree.io/forms" target="_blank" rel="noopener noreferrer">
+              formspree.io
+            </a>{" "}
+            and put its ID in <code>PUBLIC_FORMSPREE_ID</code> in your{" "}
+            <code>.env</code> file. This notice disappears once it's set.
+          </p>
+        )
+      }
+
+      <form class="contact-form" action={action} method="POST" novalidate>
+        <input type="hidden" name="_subject" value="New message via jackieyu.design" />
+        <input type="hidden" name="_next" value={nextUrl} />
+
+        {/* Honeypot: bots fill this in, humans never see it. Formspree drops
+            any submission where _gotcha is non-empty. */}
+        <p class="hp" aria-hidden="true">
+          <label>
+            Don't fill this out:
+            <input name="_gotcha" type="text" tabindex="-1" autocomplete="off" />
+          </label>
+        </p>
+
+        <div class="form-row">
+          <label for="name">Name</label>
+          <input id="name" name="name" type="text" required autocomplete="name" />
+        </div>
+
+        <div class="form-row">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" required autocomplete="email" />
+        </div>
+
+        <div class="form-row">
+          <label for="subject">Subject</label>
+          <input id="subject" name="subject" type="text" required />
+        </div>
+
+        <div class="form-row">
+          <label for="message">Message</label>
+          <textarea id="message" name="message" rows="7" required></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary" disabled={!formspreeId}>
+          Send message
+        </button>
+      </form>
+
+      <hr />
+
+      <p class="direct">
+        Or reach me directly:
+        <br />
+        <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+        <br />
+        <a href={LINKEDIN} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .form-warn {
+    padding: var(--sp-4);
+    border: 1px solid var(--c-border);
+    border-left: 3px solid var(--c-accent);
+    border-radius: var(--r-md);
+    background: var(--c-surface-2);
+    font-size: var(--fs-sm);
+  }
+
+  code {
+    font-family: var(--ff-mono);
+    font-size: 0.9em;
+    padding: 0.1em 0.35em;
+    border-radius: var(--r-sm);
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+  }
+
+  .contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+    margin-top: var(--sp-6);
+  }
+
+  .form-row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+  }
+
+  label {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--c-ink-soft);
+  }
+
+  input[type="text"],
+  input[type="email"],
+  textarea {
+    width: 100%;
+    padding: var(--sp-3) var(--sp-4);
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--r-md);
+    transition:
+      border-color var(--d-fast) var(--ease-out),
+      box-shadow var(--d-fast) var(--ease-out);
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 8rem;
+  }
+
+  input:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--c-accent);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--c-accent) 25%, transparent);
+  }
+
+  button[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  button[disabled]:hover {
+    transform: none;
+    background: var(--c-ink);
+    border-color: var(--c-ink);
+  }
+
+  .hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  hr {
+    margin-block: var(--sp-7);
+    border: none;
+    border-top: 1px solid var(--c-border);
+  }
+
+  .direct {
+    font-size: var(--fs-md);
+    line-height: 2;
+  }
+</style>

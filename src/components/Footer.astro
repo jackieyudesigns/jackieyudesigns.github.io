@@ -1,0 +1,69 @@
+---
+const year = new Date().getFullYear();
+
+const SOCIALS = [
+  { href: "https://www.linkedin.com/in/jackieyu2025/", label: "LinkedIn" },
+  { href: "https://github.com/jackieyudesigns", label: "GitHub" },
+  { href: "/contact/", label: "Contact" },
+];
+---
+
+<footer class="footer">
+  <div class="footer-inner">
+    <p class="muted">© {year} Jackie Yu</p>
+
+    <ul>
+      {
+        SOCIALS.map((s) => (
+          <li>
+            <a
+              href={s.href}
+              {...s.href.startsWith("http")
+                ? { target: "_blank", rel: "noopener noreferrer" }
+                : {}}
+            >
+              {s.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    border-top: 1px solid var(--c-border);
+    padding-block: var(--sp-6);
+    margin-top: var(--sp-8);
+  }
+
+  .footer-inner {
+    width: var(--measure);
+    margin-inline: auto;
+    padding-inline: var(--sp-5);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-4);
+    font-size: var(--fs-sm);
+  }
+
+  ul {
+    display: flex;
+    gap: var(--sp-5);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  a {
+    text-decoration: none;
+    color: var(--c-ink-soft);
+  }
+
+  a:hover {
+    color: var(--c-accent);
+  }
+</style>

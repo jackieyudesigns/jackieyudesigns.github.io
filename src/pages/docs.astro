@@ -1,0 +1,237 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+
+const TREE = [
+  { path: "src/pages/", note: "One file = one page. The filename becomes the URL." },
+  { path: "src/pages/index.astro", note: "The landing page (the scrolling project reel)." },
+  { path: "src/pages/about.astro", note: "The About Me page → /about/" },
+  { path: "src/pages/contact/", note: "The contact form and its thank-you page." },
+  { path: "src/pages/docs.astro", note: "This page you're reading now." },
+  { path: "src/content/projects/", note: "One .json file per project. Edit these to change the reel." },
+  { path: "src/components/", note: "Reusable pieces — nav, footer, the project scroller." },
+  { path: "src/layouts/", note: "The shared page wrapper (head tags, nav, footer)." },
+  { path: "src/styles/tokens.css", note: "★ All colors, fonts, and spacing. Start here to restyle." },
+  { path: "public/", note: "Images and files served as-is. public/cat.jpg → /cat.jpg" },
+  { path: "dist/", note: "The built site. Generated — never edit, never commit." },
+];
+
+const COMMANDS = [
+  { cmd: "npm install", what: "Download the tools. Run once after cloning, and again if package.json changes." },
+  { cmd: "npm run dev", what: "Start the local preview at http://localhost:4321 — reloads as you save." },
+  { cmd: "npm run build", what: "Build the real site into dist/. Fails loudly if something is broken." },
+  { cmd: "npm run preview", what: "Serve the built dist/ folder, to check the real thing before deploying." },
+  { cmd: "npm run check", what: "Look for type errors and broken references without building." },
+];
+---
+
+<BaseLayout title="Docs" description="How this site is put together and how to run it locally." noindex>
+  <section class="section">
+    <div class="wrap prose">
+      <p class="eyebrow">Internal</p>
+      <h1>How this site works</h1>
+      <p class="lede">
+        A quick orientation — what the pieces are, and how to run the site on
+        your own computer. Nothing here is on the public site; this page is
+        marked no-index, but it is still reachable by anyone with the link.
+      </p>
+
+      <h2>The short version</h2>
+      <p>
+        The site is built with <strong>Astro</strong>, which turns the files in
+        <code>src/</code> into a folder of plain HTML, CSS, and images. There's no
+        database and no server — the output is just files, which is why it can be
+        hosted free on GitHub Pages or Netlify.
+      </p>
+      <p>
+        <strong>npm</strong> is the tool that downloads Astro and runs the commands
+        below. It comes bundled with Node.js. You only ever interact with it by
+        typing the handful of commands in the next section.
+      </p>
+      <p class="muted">
+        Editing a file changes the site. Saving does not publish it — publishing
+        happens when changes are committed and pushed to GitHub.
+      </p>
+
+      <h2>One-time setup</h2>
+      <ol>
+        <li>
+          Install <a href="https://nodejs.org" target="_blank" rel="noopener noreferrer">Node.js</a> —
+          take the <strong>LTS</strong> version. This includes npm.
+        </li>
+        <li>Open a terminal in this project folder.</li>
+        <li>Run <code>npm install</code> and wait for it to finish.</li>
+        <li>
+          Make your settings file — on Windows: <code>copy .env.example .env</code>,
+          on Mac: <code>cp .env.example .env</code>. Then open <code>.env</code> and
+          fill in the values.
+        </li>
+      </ol>
+
+      <h2>Commands</h2>
+      <p class="muted">Run these from the project folder.</p>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th>Command</th><th>What it does</th></tr>
+          </thead>
+          <tbody>
+            {
+              COMMANDS.map((c) => (
+                <tr>
+                  <td><code>{c.cmd}</code></td>
+                  <td>{c.what}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p>
+        The one you'll use daily is <code>npm run dev</code>. Leave it running while
+        you work; every save updates the browser instantly. Press
+        <code>Ctrl&nbsp;+&nbsp;C</code> in the terminal to stop it.
+      </p>
+
+      <h2 id="windows">Using a PC — anything different?</h2>
+      <p>
+        <strong>No, this works the same on Windows.</strong> Astro and npm are
+        cross-platform, and this project has no pieces that need compiling, which
+        is where Windows setups usually get stuck. Four small differences:
+      </p>
+      <ul>
+        <li>
+          Any terminal is fine — PowerShell, Command Prompt, Windows Terminal, or
+          Git Bash. The <code>npm</code> commands are identical in all of them.
+        </li>
+        <li>
+          Copying files uses <code>copy</code> rather than <code>cp</code> (unless
+          you're in Git Bash, where <code>cp</code> works).
+        </li>
+        <li>
+          Paths show as <code>\</code> instead of <code>/</code>. Inside the site's
+          code, always write paths with <code>/</code> — that's the web convention
+          and works everywhere.
+        </li>
+        <li>
+          Line endings are handled automatically by the <code>.gitattributes</code>
+          file, so you won't get noisy diffs when Mac and PC edits mix.
+        </li>
+      </ul>
+      <p class="muted">
+        If <code>npm</code> isn't recognized after installing Node, close and
+        reopen the terminal — the PATH only updates for new windows.
+      </p>
+
+      <h2>Where things live</h2>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th>Path</th><th>What it is</th></tr>
+          </thead>
+          <tbody>
+            {
+              TREE.map((t) => (
+                <tr>
+                  <td><code>{t.path}</code></td>
+                  <td>{t.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Adding a project to the landing page</h2>
+      <ol>
+        <li>Copy any file in <code>src/content/projects/</code> and rename it.</li>
+        <li>Edit the fields inside. <code>order</code> controls the position — lower shows first.</li>
+        <li>
+          For an image: drop the file in <code>public/projects/</code>, then set
+          <code>"image": "/projects/your-file.jpg"</code> and write
+          <code>imageAlt</code> describing it.
+        </li>
+      </ol>
+      <p class="muted">
+        The fields are validated when the site builds. A typo'd field name or a
+        missing <code>imageAlt</code> stops the build with a message naming the
+        file — that's intentional, it catches mistakes before they go live.
+      </p>
+
+      <h2>Changing how it looks</h2>
+      <p>
+        Nearly all styling flows from <code>src/styles/tokens.css</code>. Change a
+        color there and it updates across every page. The site is light-theme only
+        right now, on purpose.
+      </p>
+
+      <h2>Publishing</h2>
+      <p>
+        Committing and pushing to the <code>main</code> branch on GitHub is what
+        updates the live site. Ask Arthur before the first deploy — there's a
+        one-time setting to flip in the repo's GitHub Pages options.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .lede {
+    font-size: var(--fs-md);
+    color: var(--c-ink-soft);
+  }
+
+  code {
+    font-family: var(--ff-mono);
+    font-size: 0.88em;
+    padding: 0.12em 0.4em;
+    border-radius: var(--r-sm);
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    white-space: nowrap;
+  }
+
+  ol,
+  ul {
+    padding-left: var(--sp-5);
+  }
+
+  li + li {
+    margin-top: var(--sp-3);
+  }
+
+  .table-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--c-border);
+    border-radius: var(--r-md);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fs-sm);
+  }
+
+  th,
+  td {
+    text-align: left;
+    padding: var(--sp-3) var(--sp-4);
+    border-bottom: 1px solid var(--c-border);
+    vertical-align: top;
+  }
+
+  th {
+    background: var(--c-surface-2);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--c-muted);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  td:first-child {
+    white-space: nowrap;
+  }
+</style>

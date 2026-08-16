@@ -1,0 +1,150 @@
+---
+/* Custom cursor: a small filled dot that tracks the pointer exactly, plus a
+ * ring that trails behind it and expands over interactive elements.
+ *
+ * Only ever active on fine pointers (mouse/trackpad) with motion enabled.
+ * On touch, or with reduced motion, this renders nothing and the normal
+ * system cursor is untouched. */
+---
+
+<div class="cursor" data-cursor aria-hidden="true">
+  <div class="cursor-ring" data-cursor-ring></div>
+  <div class="cursor-dot" data-cursor-dot></div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-cursor]");
+  const ring = document.querySelector<HTMLElement>("[data-cursor-ring]");
+  const dot = document.querySelector<HTMLElement>("[data-cursor-dot]");
+
+  const enabled =
+    root &&
+    ring &&
+    dot &&
+    matchMedia("(pointer: fine)").matches &&
+    matchMedia("(prefers-reduced-motion: no-preference)").matches;
+
+  if (enabled) {
+    // Re-bind as non-null locals; the `enabled` narrowing doesn't survive into
+    // the callbacks below.
+    const cursorRoot = root;
+    const cursorRing = ring;
+    const cursorDot = dot;
+
+    document.documentElement.classList.add("has-cursor");
+
+    let mouseX = window.innerWidth / 2;
+    let mouseY = window.innerHeight / 2;
+    let ringX = mouseX;
+    let ringY = mouseY;
+    let visible = false;
+
+    const HOVER_TARGETS = 'a, button, input, textarea, select, [data-cursor-hover]';
+
+    window.addEventListener(
+      "pointermove",
+      (event) => {
+        mouseX = event.clientX;
+        mouseY = event.clientY;
+
+        // Don't show the cursor until the pointer has actually moved, so it
+        // doesn't flash in the middle of the screen on load.
+        if (!visible) {
+          visible = true;
+          ringX = mouseX;
+          ringY = mouseY;
+          cursorRoot.classList.add("is-visible");
+        }
+
+        cursorDot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
+
+        const overInteractive = (event.target as Element | null)?.closest?.(HOVER_TARGETS);
+        cursorRoot.classList.toggle("is-hovering", Boolean(overInteractive));
+      },
+      { passive: true }
+    );
+
+    // Hide when the pointer leaves the window entirely.
+    document.addEventListener("pointerleave", () => {
+      visible = false;
+      cursorRoot.classList.remove("is-visible");
+    });
+    document.addEventListener("pointerenter", () => {
+      visible = true;
+      cursorRoot.classList.add("is-visible");
+    });
+
+    function frame() {
+      ringX += (mouseX - ringX) * 0.16;
+      ringY += (mouseY - ringY) * 0.16;
+      cursorRing.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+</script>
+
+<style is:global>
+  /* Hide the system cursor only once the custom one is actually running. */
+  html.has-cursor,
+  html.has-cursor * {
+    cursor: none !important;
+  }
+</style>
+
+<style>
+  .cursor {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--d-med) var(--ease-out);
+  }
+
+  .cursor.is-visible {
+    opacity: 1;
+  }
+
+  .cursor-dot,
+  .cursor-ring {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: var(--r-pill);
+    /* translate3d is set from JS; margin pulls each shape onto its own center. */
+    will-change: transform;
+  }
+
+  .cursor-dot {
+    width: 6px;
+    height: 6px;
+    margin: -3px 0 0 -3px;
+    background: var(--c-ink);
+  }
+
+  .cursor-ring {
+    width: 34px;
+    height: 34px;
+    margin: -17px 0 0 -17px;
+    border: 1px solid color-mix(in oklab, var(--c-ink) 45%, transparent);
+    transition:
+      width var(--d-med) var(--ease-out),
+      height var(--d-med) var(--ease-out),
+      margin var(--d-med) var(--ease-out),
+      background var(--d-med) var(--ease-out),
+      border-color var(--d-med) var(--ease-out);
+  }
+
+  .cursor.is-hovering .cursor-ring {
+    width: 58px;
+    height: 58px;
+    margin: -29px 0 0 -29px;
+    background: color-mix(in oklab, var(--c-accent) 12%, transparent);
+    border-color: var(--c-accent);
+  }
+
+  .cursor.is-hovering .cursor-dot {
+    background: var(--c-accent);
+  }
+</style>
